@@ -78,3 +78,11 @@ Commit the result and run the workflows again. Your current logos are at:
 You'll need Node 24 or newer, Android Studio for Android, and a Mac with Xcode 26 for iOS. In an app folder, run `npm install && npx cap sync`, then `npm run android` or `npm run ios` to open the project.
 
 See `STORE-LAUNCH-PACK.md` for listing copy, privacy answers, reviewer notes, and the open items that will cause a rejection if they're not done.
+
+---
+
+## Signing keys are stored in this private repo
+By the owner's choice, the Android upload keys are kept in `signing/`, with their passwords in each app's `android/keystore.properties`. Every push to `main` that changes an app runs **Signed Android release (auto on push)**. That workflow publishes a GitHub Release with signed `.aab` files (for Play Console) and `.apk` files (for testing).
+
+- Upload-key SHA-1 fingerprints: Mondalux `8B:E4:E8:66:F7:6B:71:31:9C:F7:77:C1:C0:F8:48:33:E8:CD:17:C1` · InfraGuard `89:FA:C0:3F:60:B3:E3:47:A4:CE:06:C9:E3:2A:7C:D3:FA:71:D9:06`
+- Keep this repo **private**. If anyone you didn't intend gets access, reset the upload key in Play Console → Test and release → App integrity → App signing → "Request upload key reset".
