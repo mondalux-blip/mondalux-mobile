@@ -16,7 +16,7 @@ const report = [];
 const browser = await chromium.launch();
 // 1) spend both single-use tokens right away, keep the signed-in state
 const states = {};
-await Promise.all(Object.keys(apps).map(async (app) => {
+await Promise.all(Object.keys(apps).filter(a => tokens[a]).map(async (app) => {
   const ctx = await browser.newContext(devices['ios-6.9']); const page = await ctx.newPage();
   try {
     await page.goto(tokens[app], { waitUntil: 'networkidle', timeout: 45000 });
@@ -28,6 +28,7 @@ await Promise.all(Object.keys(apps).map(async (app) => {
 }));
 // 2) screenshots
 for (const [app, cfg] of Object.entries(apps)) for (const [dev, opts] of Object.entries(devices)) {
+  if (!states[app]) continue;
   const ctx = await browser.newContext({ ...opts, storageState: states[app] }); const page = await ctx.newPage();
   let i = 1;
   for (const p of cfg.pages) {
