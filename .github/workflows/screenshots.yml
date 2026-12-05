@@ -3,8 +3,7 @@ name: Store screenshots
 on:
   push:
     branches: [main]
-    paths: ["tools/screens/**", ".github/workflows/screenshots.yml"]
-  workflow_dispatch:
+    paths: ["tools/screens/*.mjs", ".github/workflows/screenshots.yml"]
 
 permissions:
   contents: write
@@ -12,22 +11,38 @@ permissions:
 jobs:
   shoot:
     runs-on: ubuntu-latest
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
         with:
           node-version: 24
-      - name: Take screenshots
+      - name: Install browser
         working-directory: tools/screens
         run: |
           npm init -y >/dev/null
           npm i playwright@latest >/dev/null
           npx playwright install --with-deps chromium >/dev/null
+      - name: Ready
+        run: echo "::notice title=READY::waiting for sign-in links"
+      - name: Wait for sign-in links
+        working-directory: tools/screens
+        run: |
+          for i in $(seq 1 300); do
+            git fetch -q origin main && git show origin/main:tools/screens/tokens.json > tokens.json 2>/dev/null && \
+              python3 -c "import json,sys;d=json.load(open('tokens.json'));sys.exit(0 if d.get('run')=='${{ github.run_number }}' else 1)" && break
+            sleep 2
+          done
+          test -s tokens.json
+      - name: Take screenshots
+        working-directory: tools/screens
+        run: |
           node shoot.mjs
           cd screens && zip -q ../store-screenshots.zip *.png REPORT.txt
       - name: Publish
+        if: always()
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          TAG="screenshots-${{ github.run_number }}"
-          gh release create "$TAG" --title "Store screenshots ${{ github.run_number }}" --notes "iPhone 6.9in (1320x2868) and Android phone (1080x1920) screenshots of the live apps." --prerelease tools/screens/store-screenshots.zip tools/screens/screens/REPORT.txt
+          TAG="screenshots-signed-in-${{ github.run_number }}"
+          gh release create "$TAG" --title "Store screenshots ${{ github.run_number }} (signed in)" --notes "iPhone 6.9in (1320x2868) and Android phone (1080x1920) screenshots of the live apps, signed in as the review demo account." --prerelease tools/screens/store-screenshots.zip tools/screens/screens/REPORT.txt
