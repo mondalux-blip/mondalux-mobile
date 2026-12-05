@@ -1,0 +1,33 @@
+name: Store screenshots
+
+on:
+  push:
+    branches: [main]
+    paths: ["tools/screens/**", ".github/workflows/screenshots.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  shoot:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - name: Take screenshots
+        working-directory: tools/screens
+        run: |
+          npm init -y >/dev/null
+          npm i playwright@latest >/dev/null
+          npx playwright install --with-deps chromium >/dev/null
+          node shoot.mjs
+          cd screens && zip -q ../store-screenshots.zip *.png REPORT.txt
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="screenshots-${{ github.run_number }}"
+          gh release create "$TAG" --title "Store screenshots ${{ github.run_number }}" --notes "iPhone 6.9in (1320x2868) and Android phone (1080x1920) screenshots of the live apps." --prerelease tools/screens/store-screenshots.zip tools/screens/screens/REPORT.txt
