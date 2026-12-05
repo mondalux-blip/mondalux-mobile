@@ -29,7 +29,7 @@ jobs:
       - name: Build test APK
         working-directory: ${{ matrix.app }}/android
         run: ../../scripts/run.sh "chmod +x gradlew && ./gradlew --no-daemon assembleDebug --stacktrace"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: ${{ matrix.app }}-test-apk
           path: ${{ matrix.app }}/android/app/build/outputs/apk/debug/*.apk

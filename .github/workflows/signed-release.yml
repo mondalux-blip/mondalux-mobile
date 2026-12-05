@@ -50,7 +50,7 @@ jobs:
           cp "$APK" "out/${{ matrix.slug }}-1.0.0-${{ github.run_number }}.apk"
           FP=$(keytool -printcert -jarfile $AAB | grep SHA1 | head -1)
           echo "::notice title=${{ matrix.app }} signed::$FP"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: ${{ matrix.slug }}-signed
           path: out/*
