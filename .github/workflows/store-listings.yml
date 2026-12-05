@@ -1,0 +1,52 @@
+name: Upload store listings (text + screenshots)
+
+# Pushes each app's fastlane/ metadata and screenshots to App Store Connect and Google Play.
+# Skips each store until its credentials exist:
+#   Apple:  ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_P8   (the app must already exist in App Store Connect)
+#   Google: PLAY_SERVICE_ACCOUNT_JSON               (the app must exist and have had one manual .aab upload)
+on:
+  push:
+    branches: [main]
+    paths: ["MondaluxApp/fastlane/**", "InfraGuardApp/fastlane/**", ".github/workflows/store-listings.yml"]
+  workflow_dispatch:
+
+jobs:
+  listings:
+    runs-on: macos-15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - app: MondaluxApp
+            id: com.mondalux.mondaai
+          - app: InfraGuardApp
+            id: com.mondalux.infraguard
+    env:
+      HAS_APPLE: ${{ secrets.ASC_KEY_P8 != '' }}
+      HAS_GOOGLE: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON != '' }}
+    steps:
+      - uses: actions/checkout@v5
+      - name: Credentials check
+        run: |
+          echo "::notice title=${{ matrix.app }}::Apple credentials: $HAS_APPLE · Google credentials: $HAS_GOOGLE"
+      - name: Install fastlane
+        if: env.HAS_APPLE == 'true' || env.HAS_GOOGLE == 'true'
+        run: brew install fastlane
+      - name: App Store listing (no binary, not submitted)
+        if: env.HAS_APPLE == 'true'
+        working-directory: ${{ matrix.app }}
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          python3 -c "import json,os;json.dump({'key_id':os.environ['ASC_KEY_ID'],'issuer_id':os.environ['ASC_ISSUER_ID'],'key':os.environ['ASC_KEY_P8'],'in_house':False},open('/tmp/asc.json','w'))"
+          grep -q TODO fastlane/metadata/review_information/demo_password.txt && SKIPREV="--skip_app_version_update false" || true
+          ../scripts/run.sh "fastlane deliver --api_key_path /tmp/asc.json --app_identifier ${{ matrix.id }} --metadata_path fastlane/metadata --screenshots_path fastlane/screenshots --skip_binary_upload true --submit_for_review false --force true --overwrite_screenshots true --precheck_include_in_app_purchases false --run_precheck_before_submit false"
+      - name: Google Play listing
+        if: env.HAS_GOOGLE == 'true'
+        working-directory: ${{ matrix.app }}
+        env:
+          PLAY_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+        run: |
+          ../scripts/run.sh 'fastlane supply --json_key_data "$PLAY_JSON" --package_name ${{ matrix.id }} --metadata_path fastlane/metadata/android --skip_upload_apk true --skip_upload_aab true --skip_upload_changelogs true'

@@ -2,3 +2,4 @@ node_modules/
 *.keystore
 *.p8
 .DS_Store
+tools/screens/tokens.json

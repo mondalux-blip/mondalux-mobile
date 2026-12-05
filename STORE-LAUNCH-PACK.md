@@ -22,8 +22,9 @@ Prepared 5 December 2026. Copy and paste these answers into App Store Connect an
 
 ### You need to do these (they need your accounts or decisions)
 1. **Process deletion requests.** Each request arrives by email at mondalux@gmail.com. Delete the user in Base44 (app → Users) within 7 days, then reply to confirm.
-2. **Create a demo account for reviewers** in each app (for example `review@mondalux.com`) with sample data, and put it in the review notes below. Both stores reject apps they can't sign into.
-3. **Screenshots.** Apple needs at least 3 iPhone 6.9" screenshots (1320×2868). Play needs at least 2 phone screenshots, plus the 1024×500 feature graphic, which is included as `assets/play-feature-graphic.png` in each app folder. The quickest way: run the build on a phone or simulator and take the screenshots there.
+2. **Reviewer demo account: created** in both apps as `mondalux+review@gmail.com`. It's a Gmail alias, so its emails reach mondalux@gmail.com. Set its password: on each app's sign-in page, choose "Forgot password", enter that address, and follow the email. Then put the email and password in the review notes below.
+3. **Screenshots: done.** See Store-Screenshots.zip: 4 iPhone 6.9" (1320×2868) and 4 Android (1080×1920) per app, plus the feature graphics. Mondalux screens still show the "Edit with Base44" badge. The badge is now switched off but only disappears once Mondalux is republished; then re-shoot by pushing a change to `tools/screens/` in the repo.
+3b. **Signed Android bundles: done.** mondalux-1.0.0-1.aab and infraguard-1.0.0-1.aab (repo Releases). iOS builds wait for the Apple API key and Team ID.
 4. **Google Play testing rule.** If your Play developer account is a **personal** account created after Nov 2023, Google requires a closed test with at least 12 testers for 14 days before production. An **organisation** account (needs a D-U-N-S number for Mondalux Limited) skips this.
 5. Optional: swap in your real logos (see README §3).
 
@@ -34,7 +35,7 @@ Prepared 5 December 2026. Copy and paste these answers into App Store Connect an
 | Field | Value |
 |---|---|
 | App name (≤30) | Mondalux: AI Investment Hub |
-| iOS subtitle (≤30) | Multi-sector AI market insights |
+| iOS subtitle (≤30) | AI insights for every sector |
 | Bundle / package ID | com.mondalux.mondaai |
 | Category | Business (primary), Finance (secondary) |
 | Age rating | 4+ / Everyone (no objectionable content) |
@@ -45,7 +46,7 @@ Prepared 5 December 2026. Copy and paste these answers into App Store Connect an
 | Copyright | © 2026 Mondalux Limited |
 
 **Play short description (≤80):**
-AI insights across sectors and portfolios for Africa-focused investors and teams.
+AI insights on sectors and portfolios for Africa-focused investors and teams.
 
 **iOS keywords (≤100):**
 investment,AI,insights,portfolio,sectors,Africa,Nigeria,market,analysis,business,strategy,MondaAI
