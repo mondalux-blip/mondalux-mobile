@@ -21,7 +21,8 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
-      - uses: android-actions/setup-android@v3
+      - name: Android SDK 36
+        run: scripts/run.sh 'SDKM=$(ls -d $ANDROID_HOME/cmdline-tools/*/bin | tail -1)/sdkmanager; yes | $SDKM --licenses >/dev/null; $SDKM "platforms;android-36" "build-tools;36.0.0" "platform-tools"'
       - name: Install and sync
         working-directory: ${{ matrix.app }}
         run: ../scripts/run.sh "npm ci && npx cap sync android"
