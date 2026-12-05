@@ -1,0 +1,64 @@
+name: Signed Android release (auto on push)
+
+on:
+  push:
+    branches: [main]
+    paths: ["MondaluxApp/**", "InfraGuardApp/**", "signing/**", ".github/workflows/signed-release.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - app: MondaluxApp
+            slug: mondalux
+          - app: InfraGuardApp
+            slug: infraguard
+    env:
+      VERSION_NAME: "1.0.0"
+      VERSION_CODE: ${{ github.run_number }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Android SDK 36
+        run: scripts/run.sh 'SDKM=$(ls -d $ANDROID_HOME/cmdline-tools/*/bin | tail -1)/sdkmanager; yes | $SDKM --licenses >/dev/null; $SDKM "platforms;android-36" "build-tools;36.0.0" "platform-tools"'
+      - name: Install and sync
+        working-directory: ${{ matrix.app }}
+        run: ../scripts/run.sh "npm ci && npx cap sync android"
+      - name: Build signed AAB + APK
+        working-directory: ${{ matrix.app }}/android
+        run: ../../scripts/run.sh "chmod +x gradlew && ./gradlew --no-daemon bundleRelease assembleRelease"
+      - name: Verify signature and collect files
+        run: |
+          mkdir -p out
+          AAB=${{ matrix.app }}/android/app/build/outputs/bundle/release/app-release.aab
+          APK=$(ls ${{ matrix.app }}/android/app/build/outputs/apk/release/*.apk | head -1)
+          scripts/run.sh "keytool -printcert -jarfile $AAB | grep -E 'Owner|SHA1|SHA256'"
+          cp "$AAB" "out/${{ matrix.slug }}-1.0.0-${{ github.run_number }}.aab"
+          cp "$APK" "out/${{ matrix.slug }}-1.0.0-${{ github.run_number }}.apk"
+          FP=$(keytool -printcert -jarfile $AAB | grep SHA1 | head -1)
+          echo "::notice title=${{ matrix.app }} signed::$FP"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.slug }}-signed
+          path: out/*
+      - name: Publish to GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="android-build-${{ github.run_number }}"
+          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --title "Android build ${{ github.run_number }} (v1.0.0)" --notes "Signed Google Play bundles (.aab) and installable APKs for Mondalux and InfraGuard AI." || true
+          sleep 3
+          gh release upload "$TAG" out/* --clobber

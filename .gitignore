@@ -1,6 +1,4 @@
 node_modules/
-*.jks
 *.keystore
-keystore.properties
 *.p8
 .DS_Store
