@@ -1,0 +1,48 @@
+{
+  "appId": "com.mondalux.infraguard",
+  "appName": "InfraGuard AI",
+  "webDir": "www",
+  "server": {
+    "url": "https://smart-infra-shield.base44.app",
+    "androidScheme": "https",
+    "cleartext": false,
+    "errorPath": "offline.html",
+    "allowNavigation": [
+      "smart-infra-shield.base44.app",
+      "*.base44.app",
+      "base44.app",
+      "app.base44.com",
+      "*.base44.com",
+      "appleid.apple.com",
+      "*.apple.com",
+      "login.microsoftonline.com",
+      "login.live.com",
+      "*.facebook.com",
+      "m.facebook.com"
+    ]
+  },
+  "backgroundColor": "#0A1F1C",
+  "android": {
+    "allowMixedContent": false,
+    "captureInput": true,
+    "webContentsDebuggingEnabled": false
+  },
+  "ios": {
+    "contentInset": "automatic",
+    "scrollEnabled": true,
+    "limitsNavigationsToAppBoundDomains": false
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 1500,
+      "launchAutoHide": true,
+      "backgroundColor": "#0A1F1C",
+      "showSpinner": false,
+      "androidScaleType": "CENTER_CROP"
+    },
+    "SystemBars": {
+      "insetsHandling": "native",
+      "style": "DARK"
+    }
+  }
+}

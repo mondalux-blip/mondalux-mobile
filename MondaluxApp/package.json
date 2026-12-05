@@ -1,0 +1,23 @@
+{
+  "name": "mondaluxapp",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "assets": "capacitor-assets generate --iconBackgroundColor '#0B1A33' --splashBackgroundColor '#0B1A33' --iconBackgroundColorDark '#0B1A33' --splashBackgroundColorDark '#0B1A33'",
+    "sync": "cap sync",
+    "android": "cap open android",
+    "ios": "cap open ios"
+  },
+  "dependencies": {
+    "@capacitor/android": "^8.6.3",
+    "@capacitor/app": "^8.1.2",
+    "@capacitor/browser": "^8.0.5",
+    "@capacitor/core": "^8.6.3",
+    "@capacitor/ios": "^8.6.3",
+    "@capacitor/splash-screen": "^8.0.2"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "^3.0.5",
+    "@capacitor/cli": "^8.6.3"
+  }
+}

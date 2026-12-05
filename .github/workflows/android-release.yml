@@ -1,0 +1,85 @@
+name: Android release (Google Play .aab)
+
+on:
+  workflow_dispatch:
+    inputs:
+      app:
+        description: "Which app"
+        type: choice
+        options: [MondaluxApp, InfraGuardApp]
+        default: MondaluxApp
+      version_name:
+        description: "Version shown to users (e.g. 1.0.0)"
+        default: "1.0.0"
+      upload_to_play:
+        description: "Upload to Play internal testing (needs PLAY_SERVICE_ACCOUNT_JSON and a first manual upload)"
+        type: boolean
+        default: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      APP: ${{ inputs.app }}
+      VERSION_NAME: ${{ inputs.version_name }}
+      VERSION_CODE: ${{ github.run_number }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: android-actions/setup-android@v3
+
+      - name: Pick signing secrets for this app
+        id: keys
+        run: |
+          if [ "$APP" = "MondaluxApp" ]; then echo "prefix=MONDALUX" >> $GITHUB_OUTPUT; echo "pkg=com.mondalux.mondaai" >> $GITHUB_OUTPUT;
+          else echo "prefix=INFRAGUARD" >> $GITHUB_OUTPUT; echo "pkg=com.mondalux.infraguard" >> $GITHUB_OUTPUT; fi
+
+      - name: Install and sync
+        working-directory: ${{ inputs.app }}
+        run: |
+          npm ci
+          npx cap sync android
+
+      - name: Decode upload key
+        env:
+          KEYSTORE_B64: ${{ secrets[format('{0}_KEYSTORE_B64', steps.keys.outputs.prefix)] }}
+        run: |
+          test -n "$KEYSTORE_B64" || { echo "::error::Missing ${{ steps.keys.outputs.prefix }}_KEYSTORE_B64 secret"; exit 1; }
+          echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/upload.jks"
+
+      - name: Build signed App Bundle
+        working-directory: ${{ inputs.app }}/android
+        env:
+          ANDROID_KEYSTORE_PATH: ${{ runner.temp }}/upload.jks
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets[format('{0}_KEYSTORE_PASSWORD', steps.keys.outputs.prefix)] }}
+          ANDROID_KEY_ALIAS: ${{ secrets[format('{0}_KEY_ALIAS', steps.keys.outputs.prefix)] }}
+          ANDROID_KEY_PASSWORD: ${{ secrets[format('{0}_KEY_PASSWORD', steps.keys.outputs.prefix)] }}
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon bundleRelease assembleRelease
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ inputs.app }}-android-${{ inputs.version_name }}-${{ github.run_number }}
+          path: |
+            ${{ inputs.app }}/android/app/build/outputs/bundle/release/*.aab
+            ${{ inputs.app }}/android/app/build/outputs/apk/release/*.apk
+
+      - name: Upload to Google Play (internal testing)
+        if: ${{ inputs.upload_to_play }}
+        uses: r0adkll/upload-google-play@v1
+        with:
+          serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          packageName: ${{ steps.keys.outputs.pkg }}
+          releaseFiles: ${{ inputs.app }}/android/app/build/outputs/bundle/release/app-release.aab
+          track: internal
+          status: draft

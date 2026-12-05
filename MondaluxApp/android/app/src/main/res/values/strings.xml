@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Mondalux</string>
+    <string name="title_activity_main">Mondalux</string>
+    <string name="package_name">com.mondalux.mondaai</string>
+    <string name="custom_url_scheme">com.mondalux.mondaai</string>
+</resources>

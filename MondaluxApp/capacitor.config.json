@@ -1,0 +1,48 @@
+{
+  "appId": "com.mondalux.mondaai",
+  "appName": "Mondalux",
+  "webDir": "www",
+  "server": {
+    "url": "https://mondalux-ai-hub.base44.app",
+    "androidScheme": "https",
+    "cleartext": false,
+    "errorPath": "offline.html",
+    "allowNavigation": [
+      "mondalux-ai-hub.base44.app",
+      "*.base44.app",
+      "base44.app",
+      "app.base44.com",
+      "*.base44.com",
+      "appleid.apple.com",
+      "*.apple.com",
+      "login.microsoftonline.com",
+      "login.live.com",
+      "*.facebook.com",
+      "m.facebook.com"
+    ]
+  },
+  "backgroundColor": "#0B1A33",
+  "android": {
+    "allowMixedContent": false,
+    "captureInput": true,
+    "webContentsDebuggingEnabled": false
+  },
+  "ios": {
+    "contentInset": "automatic",
+    "scrollEnabled": true,
+    "limitsNavigationsToAppBoundDomains": false
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 1500,
+      "launchAutoHide": true,
+      "backgroundColor": "#0B1A33",
+      "showSpinner": false,
+      "androidScaleType": "CENTER_CROP"
+    },
+    "SystemBars": {
+      "insetsHandling": "native",
+      "style": "DARK"
+    }
+  }
+}
